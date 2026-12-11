@@ -1,19 +1,19 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
-// All the characters the player is allowed to click
-// .split('') turns the string into an array: ['a', 'b', 'c', ...]
+// Check if the player clicked Play Again
+const playAgainMode =
+  new URLSearchParams(window.location.search).get('play') === 'true';
+
+// Characters the player can click
 const CHARACTERS = 'abcdefghijklmnopqrstuvwxyz0123456789'.split('');
 
-// Mix up the order of the characters so the player has to hunt for each one.
-// .slice() makes a copy first so we never change CHARACTERS itself
-// (same idea as squares.slice() in Node1-React/client/App.js)
+// Shuffle the character board
 function shuffle(array) {
   return array.slice().sort(() => Math.random() - 0.5);
 }
 
-// One clickable character.
-// Based on the Square component from Node1-React/client/App.js
+// Individual character button
 function CharButton({ value, onCharClick }) {
   return (
     <button className="char" onClick={onCharClick}>
@@ -26,127 +26,324 @@ const LoginGameComponent = () => {
   const [started, setStarted] = React.useState(false);
   const [startTime, setStartTime] = React.useState(0);
   const [now, setNow] = React.useState(0);
-  const [field, setField] = React.useState('username'); // which box the clicks go into
+  const [field, setField] = React.useState('username');
   const [formData, setFormData] = React.useState({ username: '', password: '' });
   const [chars, setChars] = React.useState(shuffle(CHARACTERS));
   const [message, setMessage] = React.useState('');
+  const [authenticated, setAuthenticated] = React.useState(false);
+  const [checkingSession, setCheckingSession] = React.useState(playAgainMode);
 
-  // Timer on the screen. Runs again every time "started" changes.
-  // The real time is measured by the server (routes/game.js and calculateDuration in
-  // routes/authentication.js), this one is only so the player can see the clock.
+  // Actual account credentials
+  const [credentials, setCredentials] = React.useState({
+    username: '',
+    password: '',
+  });
+
+  // Randomly generated game sequences
+  const [target, setTarget] = React.useState({
+    username: '',
+    password: '',
+  });
+
+  // Only reuse the existing session when clicking Play Again
+  React.useEffect(() => {
+    if (!playAgainMode) {
+      return;
+    }
+
+    fetch('/auth/session')
+      .then(response => {
+        setAuthenticated(response.ok);
+      })
+      .catch(error => console.error(error))
+      .finally(() => setCheckingSession(false));
+  }, []);
+
+  // Update the displayed timer
   React.useEffect(() => {
     if (!started) {
       return;
     }
+
     const timer = setInterval(() => {
       setNow(Date.now());
-    }, 100); // update 10 times a second so the tenths of a second move
-    return () => clearInterval(timer); // stop the old timer when the component re-runs this effect
+    }, 100);
+
+    return () => clearInterval(timer);
   }, [started]);
 
-  // Start button -> tell the server to start the clock.
-  // fetch().then().then().catch() like Node4-Postgres/public/javascripts/car.js
+  // Authenticate the player
+  const loginUser = async () => {
+    try {
+      const response = await fetch('/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(credentials)
+      });
+
+      if (!response.ok) {
+        setMessage('Incorrect username or password');
+        return;
+      }
+
+      setAuthenticated(true);
+      setCredentials({
+        username: '',
+        password: ''
+      });
+      setMessage('');
+
+    } catch (error) {
+      console.error(error);
+      setMessage('Unable to log in');
+    }
+  };
+
+  // End the current session and return to the login page
+  const logout = async () => {
+    try {
+      const response = await fetch('/auth/logout', {
+        method: 'POST'
+      });
+
+      if (!response.ok) {
+        setMessage('Unable to log out');
+        return;
+      }
+
+      window.location.replace('/login.html');
+
+    } catch (error) {
+      console.error(error);
+      setMessage('Unable to log out');
+    }
+  };
+
+  // Request new sequences and start the game
   const startGame = () => {
     fetch('/game/start', { method: 'POST' })
-      .then(response => response.json()) // the server always answers with JSON here
+      .then(response => response.json())
       .then(data => {
-        console.log(data);
-        // "Game already started" means the server clock is already running
-        // (for example after refreshing the page), so the player can keep going.
-        if (data.message === 'Game started' || data.message === 'Game already started') {
-          setStartTime(Date.now());
-          setNow(Date.now());
+        if (data.message === 'Game started') {
+
+          setTarget({
+            username: data.username,
+            password: data.password
+          });
+
+          setFormData({
+            username: '',
+            password: ''
+          });
+
+          setField('username');
+          setChars(shuffle(CHARACTERS));
+          setMessage('');
+
+          const currentTime = Date.now();
+          setStartTime(currentTime);
+          setNow(currentTime);
           setStarted(true);
+
         } else {
-          setMessage(data.message); // e.g. "Log out before starting another game"
+          setMessage(data.message);
         }
       })
       .catch(error => {
         console.error('There was a problem with the fetch operation:', error);
+        setMessage('Unable to start the game');
       });
   };
 
-  // Clicking a character adds it to whichever box is selected,
-  // then shuffles the board again so it doesn't get easy.
-  // Spread the previous state, same as handleChange in Node6-Render/public/javascripts/madlibs.js
+  // Add a character to the selected box and shuffle
   function handleCharClick(c) {
-    setFormData((prev) => ({ ...prev, [field]: prev[field] + c }));
+    setFormData((prev) => ({
+      ...prev,
+      [field]: prev[field] + c
+    }));
+
     setChars(shuffle(CHARACTERS));
   }
 
   // Remove the last character from the selected box
   function handleBackspace() {
-    setFormData((prev) => ({ ...prev, [field]: prev[field].slice(0, -1) }));
+    setFormData((prev) => ({
+      ...prev,
+      [field]: prev[field].slice(0, -1)
+    }));
   }
 
-  // Log in button -> send username/password to the server.
-  // async/await + try/catch like sendStuff in Node6-Render/public/javascripts/madlibs.js
+  // Submit the completed sequences to the server
   const sendStuff = async () => {
     try {
-      const response = await fetch('/auth/login', {
+      const response = await fetch('/game/complete', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json;charset=UTF-8',},
+        headers: {
+          'Content-Type': 'application/json;charset=UTF-8'
+        },
         body: JSON.stringify(formData),
       });
-      // passport sends back a plain 401 "Unauthorized" (not JSON) when the password is wrong
+
       if (response.status === 401) {
-        setMessage('Incorrect username or password. Keep trying, the clock is still running!');
+        setStarted(false);
+        setAuthenticated(false);
+        setMessage('Please log in again');
         return;
       }
-      const data = await response.json(); // assuming response is JSON
+
+      const data = await response.json();
+
       if (!response.ok) {
         setMessage(data.message);
         return;
       }
-      // Send the time to the profile page in the URL,
-      // like the ?name= trick in Node5-Authentication/public/profile.html
+
+      // Redirect to the profile with the completed game time
       window.location.href = '/profile.html?duration=' + data.duration;
+
     } catch (error) {
       console.error('There was a problem with the fetch operation:', error);
+      setMessage('Unable to submit the game');
     }
   };
 
-  // Before the game starts, only show the Start button
-  if (!started) {
+  // Wait until the session check finishes
+  if (checkingSession) {
+    return <p>Loading...</p>;
+  }
+
+  // Normal login screen
+  if (!authenticated) {
     return (
       <div>
-        <h1>The Login Game</h1>
-        {message && (
-          <p id="message">{message} <a href="/profile.html">Go to your profile</a></p>
-        )}
-        <p>Click Start, then click the characters to type your username and password.
-           The board shuffles after every click, so be quick!</p>
-        <button className="btn btn-lg btn-primary" onClick={startGame}>Start</button>
-        <div style={{ marginTop: '15px' }}>
-          Don't have an account! <a href="/signup.html">Sign Up Here</a>
+        <h1>Log In</h1>
+
+        {message && <p id="message">{message}</p>}
+
+        <div style={{ maxWidth: '330px', margin: 'auto' }}>
+          <input
+            className="form-control"
+            type="text"
+            placeholder="Username"
+            value={credentials.username}
+            onChange={e => setCredentials(prev => ({
+              ...prev,
+              username: e.target.value
+            }))}
+          />
+
+          <input
+            className="form-control"
+            type="password"
+            placeholder="Password"
+            value={credentials.password}
+            onChange={e => setCredentials(prev => ({
+              ...prev,
+              password: e.target.value
+            }))}
+          />
+
+          <button
+            className="btn btn-primary"
+            onClick={loginUser}
+          >
+            Log In
+          </button>
+
+          <p>
+            Don't have an account?
+            <a href="/signup.html"> Sign Up Here</a>
+          </p>
         </div>
       </div>
     );
   }
 
-  /* Use map to turn the chars array into a list of buttons,
-     same as history.map() in Node1-React/client/App.js.
-     key={c} works because every character is only in the list once. */
+  // Display the start screen before the game begins
+  if (!started) {
+    return (
+      <div>
+        <h1>The Login Game</h1>
+
+        {message && <p id="message">{message}</p>}
+
+        <p>
+          Click Start, then enter the randomly generated sequences.
+          The board shuffles after every click, so be quick!
+        </p>
+
+        <button
+          className="btn btn-lg btn-primary"
+          onClick={startGame}
+        >
+          Start
+        </button>
+
+        <div style={{ marginTop: '20px' }}>
+          <a
+            className="btn btn-secondary"
+            href="/profile.html"
+          >
+            View Profile
+          </a>{' '}
+
+          <button
+            className="btn btn-danger"
+            onClick={logout}
+          >
+            Log Out
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Create the character buttons
   const charButtons = chars.map((c) => (
-    <CharButton key={c} value={c} onCharClick={() => handleCharClick(c)} />
+    <CharButton
+      key={c}
+      value={c}
+      onCharClick={() => handleCharClick(c)}
+    />
   ));
 
+  // Main game screen
   return (
     <div>
-      {/* (now - startTime) is in milliseconds, divide by 1000 for seconds */}
-      <div className="timer">Time: {((now - startTime) / 1000).toFixed(1)}s</div>
+      <div className="timer">
+        Time: {((now - startTime) / 1000).toFixed(1)}s
+      </div>
+
       {message && <p id="message">{message}</p>}
 
-      {/* The boxes are readOnly because you can only type by clicking characters.
-          Clicking a box picks which one the characters go into. */}
+      {/* Display the sequences the player needs to enter */}
+      <div>
+        <p>Username sequence: <strong>{target.username}</strong></p>
+        <p>Password sequence: <strong>{target.password}</strong></p>
+      </div>
+
+      {/* Read-only inputs controlled by the character buttons */}
       <div style={{ maxWidth: '330px', margin: 'auto' }}>
-        <input className={field === 'username' ? 'form-control active-field' : 'form-control'}
-               type="text" placeholder="User name" readOnly
-               value={formData.username} onClick={() => setField('username')} />
-        <input className={field === 'password' ? 'form-control active-field' : 'form-control'}
-               type="password" id="password" placeholder="Password" readOnly
-               value={formData.password} onClick={() => setField('password')} />
-        <label><input type="checkbox" onClick={showPassword} /> Show password</label>
+        <input
+          className={field === 'username' ? 'form-control active-field' : 'form-control'}
+          type="text"
+          placeholder="Username sequence"
+          readOnly
+          value={formData.username}
+          onClick={() => setField('username')}
+        />
+
+        <input
+          className={field === 'password' ? 'form-control active-field' : 'form-control'}
+          type="text"
+          id="password"
+          placeholder="Password sequence"
+          readOnly
+          value={formData.password}
+          onClick={() => setField('password')}
+        />
       </div>
 
       <p>Typing into: <strong>{field}</strong></p>
@@ -155,11 +352,26 @@ const LoginGameComponent = () => {
         {charButtons}
       </div>
 
-      <button className="btn btn-secondary" onClick={handleBackspace}>Backspace</button>{' '}
-      <button className="btn btn-secondary" onClick={() => setField(field === 'username' ? 'password' : 'username')}>
+      <button
+        className="btn btn-secondary"
+        onClick={handleBackspace}
+      >
+        Backspace
+      </button>{' '}
+
+      <button
+        className="btn btn-secondary"
+        onClick={() => setField(field === 'username' ? 'password' : 'username')}
+      >
         Switch Box
       </button>{' '}
-      <button className="btn btn-success" onClick={sendStuff}>Log in</button>
+
+      <button
+        className="btn btn-success"
+        onClick={sendStuff}
+      >
+        Submit
+      </button>
     </div>
   );
 };

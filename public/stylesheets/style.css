@@ -1,28 +1,131 @@
-body {
-  padding: 50px;
-  font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
+/* Shared styling for the Login Game. */
+html body {
+  min-height: 100vh;
+  padding: 32px clamp(16px, 5vw, 64px);
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #243247;
+  background: #f4f7fb;
 }
 
-a {
-  color: #00B7FF;
+body h1 {
+  font-weight: 750;
+  letter-spacing: -.035em;
+  margin-bottom: 18px;
 }
 
-/* message, nav and .menu copied from Node5-Authentication/public/stylesheets/style.css */
-#message {
-  color: red;
+body h2 {
+  font-size: 1.45rem;
+  margin: 16px 0;
 }
+
+body a {
+  color: #245dc1;
+  text-underline-offset: 3px;
+}
+
+/* Navigation and messages */
+.menu {
+  text-align: right;
+  margin-bottom: 32px;
+  padding: 12px 0;
+  border-bottom: 1px solid #dce4ef;
+}
+
+.menu ul {
+  margin: 0;
+  padding: 0;
+}
+
 nav ul li {
   display: inline;
   list-style-type: none;
 }
-.menu {text-align: right;}
 
-/* ---------- Login game ---------- */
+.menu a {
+  font-weight: 600;
+  text-decoration: none;
+  padding: 8px;
+}
 
-/* Character buttons are styled like .square in Node1-React/client/styles.css */
+.menu a:hover {
+  text-decoration: underline;
+}
+
+#message {
+  color: #a52130;
+  background: #fff0f1;
+  border: 1px solid #f1c8cd;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+/* Shared page panels */
+#login, #profile, #signup {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 36px);
+  background: white;
+  border: 1px solid #dce4ef;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(36, 50, 71, .07);
+}
+
+/* Give the profile enough room for both tables. */
+#profile {
+  max-width: 1100px;
+}
+
+#signup {
+  max-width: 440px;
+  width: 100%;
+}
+
+body .form-signin {
+  max-width: 380px;
+  margin: auto;
+  padding: 0;
+}
+
+body .form-control {
+  border-radius: 8px;
+  border-color: #cbd5e1;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+body .form-control:focus {
+  border-color: #5488df;
+  box-shadow: 0 0 0 3px #dce9ff;
+}
+
+/* Buttons */
+body .btn {
+  border-radius: 8px;
+  font-weight: 600;
+  margin: 4px 2px;
+}
+
+body .btn-primary {
+  background-color: #245dc1;
+  border-color: #245dc1;
+}
+
+body .btn-primary:hover {
+  background-color: #194b9f;
+  border-color: #194b9f;
+}
+
+body .btn:focus-visible, .char:focus-visible {
+  outline: 3px solid #729dec;
+  outline-offset: 3px;
+}
+
+/* Floating character buttons */
 .char {
   background: #fff;
-  border: 1px solid #999;
+  color: #243247;
+  border: 1px solid #b9c9de;
+  border-radius: 9px;
   font-size: 24px;
   font-weight: bold;
   height: 50px;
@@ -30,34 +133,98 @@ nav ul li {
   margin: 3px;
   padding: 0;
   text-align: center;
-  animation: float 2s ease-in-out infinite; /* makes the characters bob up and down */
+  box-shadow: 0 2px 4px #24324712;
+  animation: float 2s ease-in-out infinite;
 }
+
 .char:hover {
-  background: #e7f6ff;
+  background: #e7f0ff;
+  border-color: #5488df;
 }
-/* every other button bobs at a different time so they don't all move together */
+
 .char:nth-child(odd) {
   animation-delay: 1s;
 }
 
-/* keyframes = the steps of an animation: start, middle and end */
 @keyframes float {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(-8px); }
-  100% { transform: translateY(0); }
+  0% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
 }
 
+/* Game board */
 .char-board {
   max-width: 600px;
   margin: 20px auto;
+  padding: 12px 0;
 }
 
 .timer {
-  font-size: 22px;
+  display: inline-block;
+  font-size: 26px;
   font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: #194b9f;
+  background: #edf4ff;
+  padding: 10px 22px;
+  border-radius: 10px;
+  margin-bottom: 18px;
 }
 
-/* outline the box the player is currently typing into */
+/* Highlight the currently selected input field. */
 .active-field {
   border: 3px solid #0d6efd !important;
+  background: #f5f9ff !important;
+}
+
+/* Profile statistics and leaderboard tables */
+body .table {
+  --bs-table-color: #243247;
+  --bs-table-border-color: #dce4ef;
+  font-variant-numeric: tabular-nums;
+}
+
+body .table thead th {
+  background: #edf4ff;
+  color: #194b9f;
+}
+
+body .table td, body .table th {
+  padding: 12px;
+  vertical-align: middle;
+}
+
+body .table tbody tr:nth-child(even) td {
+  background: #f7f9fc;
+}
+
+body .table tbody tr:hover td {
+  background: #edf4ff;
+}
+
+/* Adjust spacing for smaller screens. */
+@media (max-width: 480px) {
+  html body {
+    padding: 16px;
+  }
+
+  .menu {
+    margin-bottom: 20px;
+  }
+
+  #login, #profile, #signup {
+    padding: 16px;
+  }
+
+  body .table td, body .table th {
+    padding: 8px;
+  }
 }

@@ -1,30 +1,37 @@
-/* Copied from Node5-Authentication/public/stylesheets/login.css */
-main {
-  height: 100%;
-  display: -ms-flexbox;
+/* Signup layout, based on Node5-Authentication. */
+body main {
   display: flex;
-  -ms-flex-align: center;
   align-items: center;
-  padding-top: 40px;
-  padding-bottom: 40px;
-  background-color: #f5f5f5;
+  justify-content: center;
+  min-height: 60vh;
+  height: auto;
+  padding: 24px 0;
+  background: transparent;
 }
-.form-signin {
+
+/* Login and signup forms */
+body .form-signin {
   width: 100%;
-  max-width: 330px;
-  padding: 15px;
+  max-width: 380px;
+  padding: 0;
   margin: auto;
 }
+
+/* Show password checkbox */
 .form-signin .checkbox {
   font-weight: 400;
+  margin-top: 12px;
 }
+
+/* Form input fields */
 .form-signin .form-control {
   position: relative;
   box-sizing: border-box;
   height: auto;
-  padding: 10px;
+  padding: 10px 12px;
   font-size: 16px;
 }
+
 .form-signin .form-control:focus {
   z-index: 2;
 }
