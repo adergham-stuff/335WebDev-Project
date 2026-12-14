@@ -211,14 +211,17 @@ const LoginGameComponent = () => {
 
   // Wait until the session check finishes
   if (checkingSession) {
-    return <p>Loading...</p>;
+    return <p>Loading KeyRush...</p>;
   }
 
   // Normal login screen
   if (!authenticated) {
     return (
       <div>
-        <h1>Log In</h1>
+        <h1>KeyRush</h1>
+        <h2>Log In</h2>
+
+        <p>Log in to play and track your personal records.</p>
 
         {message && <p id="message">{message}</p>}
 
@@ -254,7 +257,7 @@ const LoginGameComponent = () => {
 
           <p>
             Don't have an account?
-            <a href="/signup.html"> Sign Up Here</a>
+            <a href="/signup.html"> Create Account</a>
           </p>
         </div>
       </div>
@@ -265,20 +268,27 @@ const LoginGameComponent = () => {
   if (!started) {
     return (
       <div>
-        <h1>The Login Game</h1>
+        <h1>KeyRush</h1>
+        <h2>Ready to Play?</h2>
 
         {message && <p id="message">{message}</p>}
 
-        <p>
-          Click Start, then enter the randomly generated sequences.
-          The board shuffles after every click, so be quick!
-        </p>
+        <p>Find. Click. Compete.</p>
+
+        <div style={{ margin: '25px auto', maxWidth: '450px' }}>
+          <h3>How to Play</h3>
+
+          <p>1. Find the characters in both target sequences.</p>
+          <p>2. Click each character in the correct order.</p>
+          <p>3. The board shuffles after every click.</p>
+          <p>4. Complete both sequences and submit your time.</p>
+        </div>
 
         <button
           className="btn btn-lg btn-primary"
           onClick={startGame}
         >
-          Start
+          Start Game
         </button>
 
         <div style={{ marginTop: '20px' }}>
@@ -286,11 +296,11 @@ const LoginGameComponent = () => {
             className="btn btn-secondary"
             href="/profile.html"
           >
-            View Profile
+            Stats & Rankings
           </a>{' '}
 
           <button
-            className="btn btn-danger"
+            className="btn btn-outline-danger"
             onClick={logout}
           >
             Log Out
@@ -312,6 +322,8 @@ const LoginGameComponent = () => {
   // Main game screen
   return (
     <div>
+      <h1>KeyRush</h1>
+
       <div className="timer">
         Time: {((now - startTime) / 1000).toFixed(1)}s
       </div>
@@ -320,8 +332,10 @@ const LoginGameComponent = () => {
 
       {/* Display the sequences the player needs to enter */}
       <div>
-        <p>Username sequence: <strong>{target.username}</strong></p>
-        <p>Password sequence: <strong>{target.password}</strong></p>
+        <h3>Target Sequences</h3>
+
+        <p>Sequence 1: <strong>{target.username}</strong></p>
+        <p>Sequence 2: <strong>{target.password}</strong></p>
       </div>
 
       {/* Read-only inputs controlled by the character buttons */}
@@ -329,7 +343,7 @@ const LoginGameComponent = () => {
         <input
           className={field === 'username' ? 'form-control active-field' : 'form-control'}
           type="text"
-          placeholder="Username sequence"
+          placeholder="Sequence 1"
           readOnly
           value={formData.username}
           onClick={() => setField('username')}
@@ -339,14 +353,16 @@ const LoginGameComponent = () => {
           className={field === 'password' ? 'form-control active-field' : 'form-control'}
           type="text"
           id="password"
-          placeholder="Password sequence"
+          placeholder="Sequence 2"
           readOnly
           value={formData.password}
           onClick={() => setField('password')}
         />
       </div>
 
-      <p>Typing into: <strong>{field}</strong></p>
+      <p>
+        Active sequence: <strong>{field === 'username' ? '1' : '2'}</strong>
+      </p>
 
       <div className="char-board">
         {charButtons}
@@ -363,14 +379,14 @@ const LoginGameComponent = () => {
         className="btn btn-secondary"
         onClick={() => setField(field === 'username' ? 'password' : 'username')}
       >
-        Switch Box
+        Switch Sequence
       </button>{' '}
 
       <button
         className="btn btn-success"
         onClick={sendStuff}
       >
-        Submit
+        Finish Game
       </button>
     </div>
   );

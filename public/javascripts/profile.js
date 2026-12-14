@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
-// The login game puts the time in the URL: /profile.html?duration=4321
+// KeyRush puts the completed game time in the URL.
 // Reading it is the same as Node5-Authentication/public/profile.html
 const urlParams = new URLSearchParams(window.location.search);
 const duration = urlParams.get('duration');
@@ -119,7 +119,14 @@ const ProfileComponent = () => {
   if (!loggedIn) {
     return (
       <div className="text-center">
-        <h2>You are not logged in.</h2>
+        <h1>KeyRush</h1>
+
+        <h2>Log In to View Your Profile</h2>
+
+        <p>
+          View your personal records and see where you rank
+          on the global leaderboard.
+        </p>
 
         <a className="btn btn-primary" href="/login.html">
           Log In
@@ -130,7 +137,7 @@ const ProfileComponent = () => {
 
   // Wait until the player's account information is loaded.
   if (!data) {
-    return <p>Loading...</p>;
+    return <p>Loading player profile...</p>;
   }
 
   return (
@@ -138,15 +145,29 @@ const ProfileComponent = () => {
 
       {message && <p id="message">{message}</p>}
 
-      <h1>Welcome, {data.user.username}!</h1>
+      <h1>KeyRush</h1>
 
+      <h2>Player Profile</h2>
+
+      <p>
+        Playing as <strong>{data.user.username}</strong>
+      </p>
+
+      {/* Display the completed game time when returning from a game. */}
       {duration && (
-        <h2>
-          You completed the game in{' '}
-          <strong>
-            {(duration / 1000).toFixed(2)} seconds
-          </strong>
-        </h2>
+        <div className="border rounded p-3 my-4">
+
+          <h2>Game Complete!</h2>
+
+          <p className="text-muted mb-1">Your Time</p>
+
+          <h1 className="display-4 fw-bold">
+            {toSeconds(duration)}
+          </h1>
+
+          <p>Can you beat your personal best?</p>
+
+        </div>
       )}
 
       {/* Navigation buttons above both tables. */}
@@ -163,17 +184,13 @@ const ProfileComponent = () => {
           onClick={playAgain}
           disabled={loggingOut}
         >
-          Play Again
+          {duration ? 'Play Again' : 'Play Now'}
         </button>
 
         <button
-          className="btn btn-lg btn-danger"
+          className="btn btn-lg btn-outline-danger"
           onClick={logout}
           disabled={loggingOut}
-          style={{
-            backgroundColor: '#dc3545',
-            color: 'white'
-          }}
         >
           {loggingOut ? 'Logging out...' : 'Log Out'}
         </button>
@@ -187,7 +204,7 @@ const ProfileComponent = () => {
         {/* Left side: Personal statistics */}
         <div className="col-md-5">
 
-          <h2>Your Stats</h2>
+          <h2>Personal Records</h2>
 
           {/* Stats table based on Node4-Postgres car.js */}
           {stats && Number(stats.total_games) > 0 && (
@@ -195,32 +212,38 @@ const ProfileComponent = () => {
               <tbody>
 
                 <tr>
-                  <td>Global rank</td>
-                  <td><strong>#{stats.user_rank}</strong></td>
+                  <td>Global Rank</td>
+                  <td>
+                    <strong>#{stats.user_rank}</strong>
+                  </td>
                 </tr>
 
                 <tr>
-                  <td>Games played</td>
+                  <td>Games Played</td>
                   <td>{stats.total_games}</td>
                 </tr>
 
                 <tr>
-                  <td>Latest time</td>
+                  <td>Latest Time</td>
                   <td>{toSeconds(stats.latest_game)}</td>
                 </tr>
 
                 <tr>
-                  <td>Fastest time</td>
-                  <td>{toSeconds(stats.fastest_game)}</td>
+                  <td>Personal Best</td>
+                  <td>
+                    <strong>
+                      {toSeconds(stats.fastest_game)}
+                    </strong>
+                  </td>
                 </tr>
 
                 <tr>
-                  <td>Slowest time</td>
+                  <td>Slowest Time</td>
                   <td>{toSeconds(stats.slowest_game)}</td>
                 </tr>
 
                 <tr>
-                  <td>Average time</td>
+                  <td>Average Time</td>
                   <td>{toSeconds(stats.average_game)}</td>
                 </tr>
 
@@ -231,8 +254,12 @@ const ProfileComponent = () => {
           {/* Players without completed games do not have a rank. */}
           {stats && Number(stats.total_games) === 0 && (
             <div>
-              <h3>Not ranked yet</h3>
-              <p>Complete your first game to receive a rank.</p>
+              <h3>Not Ranked Yet</h3>
+
+              <p>
+                Complete your first game to establish your
+                personal best and earn a global rank.
+              </p>
             </div>
           )}
 
@@ -241,7 +268,11 @@ const ProfileComponent = () => {
         {/* Right side: Global leaderboard */}
         <div className="col-md-7">
 
-          <h2>Top 10 Leaderboard</h2>
+          <h2>Global Leaderboard</h2>
+
+          <p className="text-muted">
+            Top 10 Players
+          </p>
 
           <div className="table-responsive">
             <table className="table table-bordered">
@@ -249,7 +280,7 @@ const ProfileComponent = () => {
               <thead>
                 <tr>
                   <th>Rank</th>
-                  <th>Username</th>
+                  <th>Player</th>
                   <th>Best Time</th>
                 </tr>
               </thead>
@@ -290,13 +321,17 @@ const ProfileComponent = () => {
 
                 {leaderboardLoading && (
                   <tr>
-                    <td colSpan="3">Loading leaderboard...</td>
+                    <td colSpan="3">
+                      Loading leaderboard...
+                    </td>
                   </tr>
                 )}
 
                 {leaderboardError && (
                   <tr>
-                    <td colSpan="3">{leaderboardError}</td>
+                    <td colSpan="3">
+                      {leaderboardError}
+                    </td>
                   </tr>
                 )}
 
@@ -304,7 +339,9 @@ const ProfileComponent = () => {
                   !leaderboardError &&
                   leaderboard.length === 0 && (
                     <tr>
-                      <td colSpan="3">No scores available.</td>
+                      <td colSpan="3">
+                        No scores yet. Be the first to set a record!
+                      </td>
                     </tr>
                 )}
 
@@ -350,7 +387,7 @@ const ProfileComponent = () => {
           </div>
 
           <p className="text-muted">
-            Rankings are based on each player's fastest game.
+            Rankings are based on each player's personal best.
           </p>
 
         </div>

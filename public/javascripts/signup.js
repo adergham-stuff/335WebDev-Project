@@ -11,7 +11,7 @@ const SignupComponent = () => {
   const [success, setSuccess] = React.useState(false);
   const [passwordVisible, setPasswordVisible] = React.useState(false);
 
-  // When you click the Sign up button, sendStuff runs.
+  // When you click the Create Account button, sendStuff runs.
   // Send formData to the server using fetch('/auth/signup').
   const sendStuff = async (event) => {
     event.preventDefault();
@@ -66,22 +66,28 @@ const SignupComponent = () => {
   return (
     <form className="form-signin" method="post" onSubmit={sendStuff}>
 
+      <h1>KeyRush</h1>
+
       {/* Red error message, like the #message div in Node5-Authentication */}
       {message && !success && <p id="message">{message}</p>}
 
       {success ? (
         <>
-          <h1 className="h3 mb-3 font-weight-normal">{message}!</h1>
+          <h2>Account Created!</h2>
+
+          <p>{message}</p>
+
+          <p>You're ready to start playing KeyRush.</p>
 
           <a className="btn btn-lg btn-primary" href="/login.html">
-            Log In
+            Log In to Play
           </a>
         </>
       ) : (
         <>
-          <h1 className="h3 mb-3 font-weight-normal">
-            Create a new account
-          </h1>
+          <h2>Create Account</h2>
+
+          <p>Join KeyRush, track your best times and compete on the leaderboard.</p>
 
           {/* Account credentials are separate from the game sequences.
               Uppercase letters and special characters are now allowed.
@@ -91,7 +97,7 @@ const SignupComponent = () => {
             className="form-control"
             type="text"
             name="username"
-            placeholder="User name"
+            placeholder="Username"
             maxLength="50"
             value={formData.username}
             onChange={handleChange}
@@ -122,10 +128,10 @@ const SignupComponent = () => {
           </div>
 
           <button
-            className="btn btn-lg btn-primary btn-block"
+            className="btn btn-lg btn-primary w-100"
             type="submit"
           >
-            Sign up
+            Create Account
           </button>
 
           <div style={{
@@ -134,7 +140,7 @@ const SignupComponent = () => {
             paddingTop: '15px'
           }}>
             Already have an account?
-            <a href="/login.html"> Sign In Here</a>
+            <a href="/login.html"> Log In</a>
           </div>
         </>
       )}

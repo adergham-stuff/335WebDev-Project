@@ -1,4 +1,4 @@
-/* Shared styling for the Login Game. */
+/* Shared styling for KeyRush. */
 html body {
   min-height: 100vh;
   padding: 32px clamp(16px, 5vw, 64px);
@@ -7,6 +7,7 @@ html body {
   background: #f4f7fb;
 }
 
+/* Headings */
 body h1 {
   font-weight: 750;
   letter-spacing: -.035em;
@@ -16,6 +17,10 @@ body h1 {
 body h2 {
   font-size: 1.45rem;
   margin: 16px 0;
+}
+
+body h3 {
+  font-size: 1.15rem;
 }
 
 body a {
@@ -80,6 +85,7 @@ nav ul li {
   width: 100%;
 }
 
+/* Forms */
 body .form-signin {
   max-width: 380px;
   margin: auto;
@@ -113,6 +119,17 @@ body .btn-primary {
 body .btn-primary:hover {
   background-color: #194b9f;
   border-color: #194b9f;
+}
+
+body .btn-outline-primary {
+  color: #245dc1;
+  border-color: #245dc1;
+}
+
+body .btn-outline-primary:hover {
+  color: white;
+  background-color: #245dc1;
+  border-color: #245dc1;
 }
 
 body .btn:focus-visible, .char:focus-visible {
@@ -167,6 +184,7 @@ body .btn:focus-visible, .char:focus-visible {
   padding: 12px 0;
 }
 
+/* Game timer */
 .timer {
   display: inline-block;
   font-size: 26px;
@@ -179,10 +197,22 @@ body .btn:focus-visible, .char:focus-visible {
   margin-bottom: 18px;
 }
 
-/* Highlight the currently selected input field. */
+/* Highlight the currently selected sequence. */
 .active-field {
   border: 3px solid #0d6efd !important;
   background: #f5f9ff !important;
+}
+
+/* Completed game results */
+#profile .border.rounded {
+  background: #f7f9fc;
+  border-color: #dce4ef !important;
+}
+
+#profile .display-4 {
+  font-size: 2rem;
+  color: #243247;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Profile statistics and leaderboard tables */
@@ -218,6 +248,11 @@ body .table tbody tr:hover td {
 
   .menu {
     margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .menu a {
+    padding: 8px 6px;
   }
 
   #login, #profile, #signup {
@@ -226,5 +261,12 @@ body .table tbody tr:hover td {
 
   body .table td, body .table th {
     padding: 8px;
+  }
+}
+
+/* Respect reduced-motion accessibility preferences. */
+@media (prefers-reduced-motion: reduce) {
+  .char {
+    animation: none;
   }
 }
