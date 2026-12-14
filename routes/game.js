@@ -4,7 +4,7 @@ const pool = require('../database/db');
 const { randomInt } = require('crypto');
 
 // Fixed sequence length for every player
-const SEQUENCE_LENGTH = 1;
+const SEQUENCE_LENGTH = 3;
 
 // Generate a random sequence using characters available on the game board.
 function generateSequence(length) {
