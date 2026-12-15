@@ -1,6 +1,6 @@
 # 335WebDev-Project
-
-# Render https://login-game-xa7c.onrender.com
+# Render URL
+https://login-game-xa7c.onrender.com
 
 # Overview
 A website that turns signing up and logging in into a game. Users enter their credentials by selecting floating characters on the screen and compete for the fastest login time.
@@ -22,6 +22,7 @@ A website that turns signing up and logging in into a game. Users enter their cr
 -Converted statistics and rankings from strings to integers.
 -Prevented repeated login submissions while authenticated.
 -Prevented players from resetting the game timer.
+
 -Refatored code from login game to sequence
 -Updated all ui to make fit new style
 
